@@ -775,6 +775,13 @@ public class ContentProviderHelper {
                     if (perfIdx >= 0 && !c.isNull(perfIdx)) {
                         a.setPerf(c.getString(perfIdx));
                     }
+                    a.setVs0(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VS0)));
+                    a.setVs1(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VS1)));
+                    a.setVfe(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VFE)));
+                    a.setVno(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VNO)));
+                    a.setVne(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VNE)));
+                    a.setVmc(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VMC)));
+                    a.setVyse(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VYSE)));
                     aircraft.add(a);
                 }
             }
@@ -820,14 +827,6 @@ public class ContentProviderHelper {
                     a.setSinkRate(c.getFloat(getIndex(c, UserContract.AIRCRAFT_COLUMN_SINK_RATE)));
                     a.setFuelBurnRate(c.getFloat(getIndex(c, UserContract.AIRCRAFT_COLUMN_FUEL_BURN)));
                     a.setHomeBase(c.getString(getIndex(c, UserContract.AIRCRAFT_COLUMN_BASE)));
-                    int wnbIdx = getIndex(c, UserContract.AIRCRAFT_COLUMN_WNB);
-                    if (wnbIdx >= 0 && !c.isNull(wnbIdx)) {
-                        a.setWnb(c.getString(wnbIdx));
-                    }
-                    int perfIdx = getIndex(c, UserContract.AIRCRAFT_COLUMN_PERF);
-                    if (perfIdx >= 0 && !c.isNull(perfIdx)) {
-                        a.setPerf(c.getString(perfIdx));
-                    }
                 }
             }
         }
@@ -855,8 +854,6 @@ public class ContentProviderHelper {
         newValues.put(UserContract.AIRCRAFT_COLUMN_SINK_RATE, a.getSinkRate());
         newValues.put(UserContract.AIRCRAFT_COLUMN_FUEL_BURN, a.getFuelBurnRate());
         newValues.put(UserContract.AIRCRAFT_COLUMN_BASE, a.getHomeBase());
-        newValues.put(UserContract.AIRCRAFT_COLUMN_WNB, a.getWnb());
-        newValues.put(UserContract.AIRCRAFT_COLUMN_PERF, a.getPerf());
 
         ctx.getContentResolver().insert(UserContract.CONTENT_URI_AIRCRAFT, newValues);
     }

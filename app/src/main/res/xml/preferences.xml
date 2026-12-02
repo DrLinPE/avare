@@ -277,6 +277,74 @@ authors: zkhan, jlmcgraw
             android:key="@string/CAPGrid"
             android:summary="@string/CAPGridSummary"
             android:title="@string/CAPGridLabel" />
+        <!-- SAR Pattern Center Point (only visible when CAP Grids enabled) -->
+        <!-- SAR Pattern Center (only visible when CAP Grids enabled) -->
+        <PreferenceScreen
+            android:title="@string/SARPatternScreenLabel"
+            android:summary="@string/SARPatternScreenSummary"
+            android:dependency="@string/CAPGrid" >
+
+            <com.ds.avare.utils.EditTextPreferenceWithSummary
+                android:defaultValue="0.0"
+                android:key="@string/SARPatternCenterLat"
+                android:summary="@string/SARPatternCenterLatSummary"
+                android:title="@string/SARPatternCenterLatLabel"
+                android:inputType="numberDecimal|numberSigned" />
+
+            <com.ds.avare.utils.EditTextPreferenceWithSummary
+                android:defaultValue="0.0"
+                android:key="@string/SARPatternCenterLon"
+                android:summary="@string/SARPatternCenterLonSummary"
+                android:title="@string/SARPatternCenterLonLabel"
+                android:inputType="numberDecimal|numberSigned" />
+
+            <com.ds.avare.utils.ListPreferenceWithSummary
+                android:defaultValue="None"
+                android:entries="@array/SARPattern"
+                android:entryValues="@array/SARPattern"
+                android:key="@string/SARPatternType"
+                android:summary="@string/SARPatternTypeSummary"
+                android:title="@string/SARPatternTypeLabel" />
+
+            <com.ds.avare.utils.EditTextPreferenceWithSummary
+                android:defaultValue="10.0"
+                android:key="@string/SARPatternLegLength"
+                android:summary="@string/SARPatternLegLenSummary"
+                android:title="@string/SARPatternLegLengthLabel"
+                android:inputType="numberDecimal|numberSigned" />
+
+            <com.ds.avare.utils.EditTextPreferenceWithSummary
+                android:defaultValue="1.0"
+                android:key="@string/SARPatternSepLimit"
+                android:summary="@string/SARPatternSepLimSummary"
+                android:title="@string/SARPatternSepLimitLabel"
+                android:inputType="numberDecimal|numberSigned" />
+
+            <com.ds.avare.utils.EditTextPreferenceWithSummary
+                android:defaultValue="10"
+                android:key="@string/SARPatternLegCount"
+                android:summary="@string/SARPatternLegCountSummary"
+                android:title="@string/SARPatternLegCountLabel"
+                android:inputType="numberDecimal|numberSigned" />
+
+            <com.ds.avare.utils.EditTextPreferenceWithSummary
+                android:defaultValue="360"
+                android:key="@string/SARPatternInitHdg"
+                android:summary="@string/SARPatternInitHdgSummary"
+                android:title="@string/SARPatternInitHdgLabel"
+                android:inputType="numberDecimal|numberSigned" />
+
+            <com.ds.avare.utils.ListPreferenceWithSummary
+                android:defaultValue="Left"
+                android:entries="@array/SARFirstTurn"
+                android:entryValues="@array/SARFirstTurn"
+                android:key="@string/SARPattern1stTurn"
+                android:summary="@string/SARPattern1stTurnSummary"
+                android:title="@string/SARPattern1stTurnLabel" />
+
+        </PreferenceScreen>
+
+
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="@string/Runways"

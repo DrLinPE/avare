@@ -62,7 +62,19 @@ public class PfdActivity extends BaseActivity {
             double bearing = 0;
             double cdi = 0;
             double vdi = 0;
-
+            double distance = 0.0;
+            String facility = "";
+            String ete = "--:--";
+// fix here.
+            if(mService.getDestination() != null) {
+                distance = mService.getDestination().getDistance();
+            }
+            if(mService.getDestination() != null) {
+                ete = mService.getDestination().getEte();
+            }
+            if(mService.getDestination() != null) {
+                facility = mService.getDestination().getID();
+            }
             if(mService.getVNAV() != null) {
                 vdi = mService.getVNAV().getGlideSlope();
             }
@@ -75,7 +87,7 @@ public class PfdActivity extends BaseActivity {
             if(mService.getDestination() != null) {
                 bearing = mService.getDestination().getBearing();
             }
-            mPfdView.setParams(mService.getGpsParams(), bearing, cdi, vdi);
+            mPfdView.setParams(mService.getGpsParams(), bearing, cdi, vdi, distance, facility, ete);
             mPfdView.postInvalidate();
         }
 

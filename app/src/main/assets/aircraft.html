@@ -55,6 +55,7 @@ function onclick_row(row) {
 }
 
 
+
 // Set list line
 function set_list_line(row, next, text) {
 	// rows here are 1 indexed
@@ -615,6 +616,13 @@ function ac_set(data) {
     document.getElementById("bestGlideSinkRateInput").value = obj.sink_rate;
     document.getElementById("fuelBurnRateCruisingInput").value = obj.fuel_burn_rate;
     document.getElementById("aircraftHomeBaseInput").value = obj.home_base;
+    document.getElementById("Vs0Input").value = obj.Vs0;
+    document.getElementById("Vs1Input").value = obj.Vs1;
+    document.getElementById("VfeInput").value = obj.Vfe;
+    document.getElementById("VnoInput").value = obj.Vno;
+    document.getElementById("VneInput").value = obj.Vne;
+    document.getElementById("VmcInput").value = obj.Vmc;
+    document.getElementById("VyseInput").value = obj.Vyse;
 
     // W&B and performance travel with the aircraft. They may arrive as a
     // nested object (from Java getJSON) or a JSON string; normalize to a string.
@@ -649,10 +657,18 @@ function ac_get() {
     obj.fuel_burn_rate = document.getElementById("fuelBurnRateCruisingInput").value;
     obj.home_base = document.getElementById("aircraftHomeBaseInput").value;
 
+
     // Embed this aircraft's W&B and performance so they save/load together.
     obj.wnb = wnb_get(obj.id);
     obj.perf = (typeof perfGetCurrentProfileJson === "function") ? perfGetCurrentProfileJson() : "";
 
+    obj.Vs0 = document.getElementById("Vs0Input").value;
+    obj.Vs1 = document.getElementById("Vs1Input").value;
+    obj.Vfe = document.getElementById("VfeInput").value;
+    obj.Vno = document.getElementById("VnoInput").value;
+    obj.Vne = document.getElementById("VneInput").value;
+    obj.Vmc = document.getElementById("VmcInput").value;
+    obj.Vyse = document.getElementById("VyseInput").value;
     return JSON.stringify(obj);
 }
 
@@ -1693,7 +1709,7 @@ function setAircraftWakeTurbulence() {
                                         <label for="icaoAircraftEquipmentDialogCheckboxR">
                                             <input type="checkbox" id="icaoAircraftEquipmentDialogCheckboxR"
                                                    value="R" />
-                                            R = PBN Approved
+                                            R = PBN Approved needs PBN comment
                                         </label>
                                     </li>
                                     <li class="list-group-item">
@@ -1782,7 +1798,8 @@ function setAircraftWakeTurbulence() {
                         <td>Type</td><td><input spellcheck="false" id="icaoAircraftTypeInput"/></td>
                     </tr>
                     <tr>
-                        <td>ICAO Mode S Code</td><td><input spellcheck="false" type="number"  id="icaoAircraftIcaoInput"/></td>
+         <!-- //SR Need Hex              <td>ICAO Mode S Code</td><td><input spellcheck="false" type="number"  id="icaoAircraftIcaoInput"/></td> -->
+                        <td>ICAO Mode S Code</td><td><input spellcheck="false"  id="icaoAircraftIcaoInput"/></td>
                     </tr>
                     <tr>
                         <td>Wake Turbulence</td><td><input id="icaoWakeTurbulenceInput" readonly onclick='$("#icaoWakeTurbulenceModal").modal()'/></td>
@@ -1816,6 +1833,27 @@ function setAircraftWakeTurbulence() {
                     </tr>
                     <tr>
                         <td>Aircraft Home Base</td><td><input id="aircraftHomeBaseInput"/></td>
+                    </tr>
+                    <tr>
+                        <td>Vs0 Bottom of white arc</td><td><input type="number"  id="Vs0Input"/></td>
+                    </tr>
+                    <tr>
+                        <td>Vs1 Bottom of green arc</td><td><input type="number"  id="Vs1Input"/></td>
+                    </tr>
+                    <tr>
+                        <td>Vfe Top of white arc</td><td><input type="number"  id="VfeInput"/></td>
+                    </tr>
+                    <tr>
+                        <td>Vno Top of green arc</td><td><input type="number"  id="VnoInput"/></td>
+                    </tr>
+                    <tr>
+                        <td>Vne Top of yellow arc</td><td><input type="number"  id="VneInput"/></td>
+                    </tr>
+                    <tr>
+                        <td>Vmc Red line (multi eng.)</td><td><input type="number"  id="VmcInput"/></td>
+                    </tr>
+                    <tr>
+                        <td>Vyse Blue line (multi eng.)</td><td><input type="number"  id="VyseInput"/></td>
                     </tr>
                 </table>
 
