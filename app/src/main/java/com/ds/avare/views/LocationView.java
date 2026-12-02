@@ -882,9 +882,10 @@ public class LocationView extends PanZoomView implements OnTouchListener {
     }
 
     // Display cap grids
+    // CAP grids depend on the center of the view, not the plane's location. Add two more parameters.
     private void drawCapGrids(Canvas canvas, DrawingContext ctx) {
         if(mPointProjection == null && mPref.showCAPGrids()) {
-        	mService.getCap().draw(canvas, mOrigin, mScale);
+        	mService.getCap().draw(canvas, mOrigin, mScale, mGpsParams);
         }
     }
 

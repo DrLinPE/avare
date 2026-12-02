@@ -95,6 +95,13 @@ public class UserContract {
     public static final String AIRCRAFT_COLUMN_SINK_RATE = "sink_rate";
     public static final String AIRCRAFT_COLUMN_FUEL_BURN = "fuel_burn";
     public static final String AIRCRAFT_COLUMN_BASE = "base";
+    public static final String AIRCRAFT_COLUMN_VS0 = "Vs0";
+    public static final String AIRCRAFT_COLUMN_VS1 = "Vs1";
+    public static final String AIRCRAFT_COLUMN_VFE = "Vfe";
+    public static final String AIRCRAFT_COLUMN_VNO = "Vno";
+    public static final String AIRCRAFT_COLUMN_VNE = "Vne";
+    public static final String AIRCRAFT_COLUMN_VMC = "Vmc";
+    public static final String AIRCRAFT_COLUMN_VYSE = "Vyse";
 
     public static Uri buildAircraftUri(long id){
         return ContentUris.withAppendedId(CONTENT_URI_AIRCRAFT, id);

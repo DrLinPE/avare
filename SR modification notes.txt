@@ -1,0 +1,76 @@
+Modifications to old version of Avare.  December 2024, version 11 or something 
+
+1) remove the AoA display in the PFD page.  If there's no "real" AoA input, this is dangerous or at least distracting. 
+	avare/app/src/main/java/com/ds/avare/views/PfdView   comment out "draw AoA" around line 240. 
+	Test if airplane profile includes "real AoA" in which case OK to draw. (Todo)
+	
+2) Modified aircraft.png file (Avare logo) to indicate the program is modified. 
+    avare/app/src/main/res/drawable/aircraft.png
+
+3) fixed inappropriate use of modulo function for display of vertical speed. 
+
+4) added landscape instrument view
+
+5) added speed tapes to airspeed   requires airplane to be set up. Default = C172S
+	White arc Vs1 may be set to 0 to indicate white arc not needed. Vfe will be ignored when Vs1 is set to 0.
+	Similarly, Green, yellow, and red arcs may be hidden by setting Vs0, Vno, Vne to zero.
+	Red radial line Vmc may be set to zero to not display red radial line for twin engine Vmc
+	Blue radial line Vyse may be set to zero to not display blue radial line for Vyse for twin engine
+
+6) 	changed scale of vertical guidance 
+
+7) on landscape instrument view, added windows to show next waypoint name, ETE, Distance. 
+
+
+
+For airspeeds, modify flight/aircraft.java and then modify helper file content/contentproviderhelper.java 
+added field for Vs0, Vs1, Vfe, Vno, Vne, Vmc, Vyse
+
+input of aircraft V speeds is in src/main/assets/aircraft.html
+add input for some V speeds (line 1800 or so)
+add v speeds to aircraft AC Sheet   (line 600 or so)
+
+Note - changing database size means restarting app from beginning. Must Kill all data and re-start. 
+
+content/ContentProviderHelper   add V-speeds.
+content/UserContract  add V-speeds
+content/UserDatabaseHelper  add V-speeds
+
+content/useraircraft
+
+content/userdatabasehelper
+
+PFD activity file modified to fetch and supply waypoint name, ETE, and distance. Raw distance has lots of digits behind decimal point. Rounded down for displaying. 
+
+
+
+ 
+ and avare/storage/preference.java
+ 
+ saveAc is in avare/webinfc/WebAppAircraftInterface.java
+
+ 
+ size limit?     private static final int MAX_FILE_LINE_SIZE = 512;
+
+ on emulator, pinch for zoom is ctrl then left mouse, drag the circles. Make sure you don't have the "direct" passthru mode enabled for mouse and keyboard. 
+ 
+ WTF moment. Hex mode S entry cannot enter all 16 possibilities. ABCDEF
+ 
+ When reloading app and reinitializing
+ turn off tips (app state)
+ download sectionals, approach plates, terrain, etc
+ turn on use sensor mode instead of locking to portrait mode
+
+
+From Boston visit - add generation of SAR patterns. 
+
+Parallel Track,
+sector search (two radii?) 3 mi, 6 mi
+Expanding Square
+Creeping line (two waypoints)
+Follow flight plan and expand.
+
+https://hanscom.cap.gov/media/cms/NESA_SAR_Patterns_Presentation_B3FBFC411A46D.pdf
+
+ Tuning code - removing the crash on rotating device before GPS is sending messages.
+

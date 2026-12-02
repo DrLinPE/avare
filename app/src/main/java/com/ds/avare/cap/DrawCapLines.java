@@ -28,6 +28,8 @@
 
 package com.ds.avare.cap;
 
+//import static com.ds.avare.StorageService.mPref;
+
 import java.util.LinkedList;
 
 import android.content.Context;
@@ -38,9 +40,13 @@ import android.graphics.Rect;
 import android.graphics.Paint.Style;
 
 import com.ds.avare.StorageService;
+import com.ds.avare.gps.GpsParams;
+import com.ds.avare.instruments.DistanceRings;
 import com.ds.avare.position.Origin;
 import com.ds.avare.position.Scale;
+import com.ds.avare.storage.Preferences;
 import com.ds.avare.utils.Helper;
+//import com.ds.avare.sar.SARPattern;
 
 /**
  * The class that draws cap grid lines, and labels grids
@@ -75,11 +81,29 @@ public class DrawCapLines {
 	 * Draw the cap lines in the view area that are separated at CapChartFetcher.GRID_SIZE intervals on lat/lon
 	 * Then find and draw labels of the grid segments thus formed
 	 */
-	public void draw(Canvas canvas, Origin origin, Scale scale) {
-		
-		/*
+	// added gpsParams to begin to build SAR patterns inside CAP Grids.
+
+	public void draw(Canvas canvas, Origin origin, Scale scale, GpsParams gpsParams) {
+		// Get SAR pattern center from preferences (or use current GPS)
+		// Get SAR pattern center from preferences
+		//Preferences pref = StorageService.getInstance().getPreferences();
+		double patternLat = StorageService.getInstance().getPreferences().getSARPatternCenterLat();
+		double patternLon = StorageService.getInstance().getPreferences().getSARPatternCenterLon();
+
+		// If not set (0.0), use current GPS position
+		if (patternLat == 0.0 && gpsParams != null) {
+			patternLat = gpsParams.getLatitude();
+			patternLon = gpsParams.getLongitude();
+		}
+		// If still 0.0 (no GPS), use hardcoded fallback
+		if (patternLat == 0.0) {
+			patternLat = 37.2569;
+			patternLon = -115.7438;
+}
+			/*
 		 * 
 		 * For speed, draw no more than 16 grid sections 4x4 (2x2 X 2x2)
+		 *
 		 */
 		double latitudeCenter = origin.getLatitudeCenter();
 		double longitudeCenter = origin.getLongitudeCenter();
@@ -107,6 +131,327 @@ public class DrawCapLines {
 			int x = (int)origin.getOffsetX(lon); 
 			canvas.drawLine(x, y0 , x, y1, mPaint);
 		}
+		// RED SAR Grid line
+
+// Get the selected SAR pattern type from preferences
+		String selectedPattern = StorageService.getInstance().getPreferences().getSARPattern();
+        double SARLegLen = StorageService.getInstance().getPreferences().getSARPatternLegLength();
+        double SARLegSep = StorageService.getInstance().getPreferences().getSARPatternSepLimit();
+        double SARLegCount = StorageService.getInstance().getPreferences().getSARPatternLegCount();
+        double SARLegInitHdg = StorageService.getInstance().getPreferences().getSARPatternInitHdg();
+        String SARFirstTurn = StorageService.getInstance().getPreferences().getSARPattern1stTurn();
+
+
+// Only draw SAR pattern if one is selected (not "None")
+ 	float xoff = (float) (origin.getOffsetX(-115.8583));
+	float yoff = (float) (origin.getOffsetY(37.2833));
+    int sarscale = (int)(origin.getPixelsInNmAtLatitude(1, 37.2333));
+
+		if (!selectedPattern.equals("None")) {
+			// Common setup for all patterns
+			 xoff = (float) (origin.getOffsetX(patternLon));
+			 yoff = (float) (origin.getOffsetY(patternLat));
+			 sarscale = (int) (origin.getPixelsInNmAtLatitude(1, patternLat));
+
+		}
+
+			// these (below)
+
+		// changing from hard coded test values
+
+
+		//int sarscale = (int)(origin.getPixelsInNmAtLatitude(1, patternLat));
+
+		// removing hard code prototype
+		if (selectedPattern.equals("Grid")) {
+			int passes = (int) SARLegCount;
+			int gridSARleg = (int) SARLegLen;
+            int gridSARsep = (int) (SARLegSep);
+            int gridTurn = 1;
+            if ("Left".equals(SARFirstTurn)){gridTurn = 1;
+            }
+            else {
+                gridTurn = -1;
+            }
+            double gridangle = Math.toRadians((double) (90.0-SARLegInitHdg));
+			mPaint.setStyle(Style.STROKE);
+			mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 4);
+			mPaint.setColor(Color.YELLOW);
+
+			canvas.drawCircle(xoff, yoff, sarscale / 4, mPaint);
+			canvas.drawCircle(xoff, yoff, sarscale / 2, mPaint);
+			mPaint.setColor(Color.BLACK);
+			canvas.drawCircle(xoff, yoff, 3 * sarscale / 8, mPaint);
+			canvas.drawCircle(xoff, yoff, 5 * sarscale / 8, mPaint);
+// if flight plan is not active, paint the pattern for the pilot to see.
+			mPaint.setColor(Color.RED);
+			for (int nopasses = 0; nopasses < passes; nopasses += 2) {
+				//canvas.drawLine(xoff + nopasses * sarscale, yoff, xoff + nopasses * sarscale, yoff + gridSARleg * sarscale, mPaint);
+                canvas.drawLine(xoff , yoff,  xoff + (float) Math.cos(gridangle)*gridSARleg*sarscale , yoff - (float) Math.sin(gridangle)*gridSARleg*sarscale, mPaint);
+                xoff = xoff + (float) Math.cos(gridangle)*gridSARleg*sarscale;
+                yoff = yoff - (float) Math.sin(gridangle)*gridSARleg*sarscale;
+                mPaint.setColor(Color.BLUE);
+				if (nopasses + 1 < passes)
+					canvas.drawLine(xoff , yoff , xoff + (float) Math.cos(gridangle+gridTurn*Math.PI/2)*gridSARsep*sarscale, yoff - (float) Math.sin(gridangle+gridTurn*Math.PI/2)*gridSARsep*sarscale, mPaint);
+                xoff = xoff + (float) Math.cos(gridangle+gridTurn*Math.PI/2)*gridSARsep*sarscale;
+                yoff = yoff - (float) Math.sin(gridangle+gridTurn*Math.PI/2)*gridSARsep*sarscale;
+				mPaint.setColor(Color.RED);
+				if (nopasses + 1 < passes)
+					canvas.drawLine(xoff , yoff , xoff + (float) Math.cos(gridangle+Math.PI)*gridSARleg*sarscale, yoff - (float) Math.sin(gridangle+Math.PI)*gridSARleg*sarscale, mPaint);
+				xoff = xoff + (float) Math.cos(gridangle+Math.PI)*gridSARleg*sarscale;
+                yoff = yoff - (float) Math.sin(gridangle+Math.PI)*gridSARleg*sarscale;
+                mPaint.setColor(Color.BLUE);
+				if (nopasses + 2 < passes)
+					canvas.drawLine(xoff , yoff, xoff + (float) Math.cos(gridangle+gridTurn*Math.PI/2)*gridSARsep*sarscale, yoff- (float) Math.sin(gridangle+gridTurn*Math.PI/2)*gridSARsep*sarscale, mPaint);
+				xoff = xoff + (float) Math.cos(gridangle+gridTurn*Math.PI/2)*gridSARsep*sarscale;
+                yoff = yoff - (float) Math.sin(gridangle+gridTurn*Math.PI/2)*gridSARsep*sarscale;
+                mPaint.setColor(Color.RED);
+			}
+		}
+		if (selectedPattern.equals("Sector 6")) {
+			// put in SAR 6 leg sector search here
+			// take out original area search
+			mPaint.setStyle(Style.FILL);
+			mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 2);
+
+
+			int sar6leg = 2;
+
+
+			mPaint.setStyle(Style.STROKE);
+			mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 4);
+			mPaint.setColor(Color.YELLOW);
+
+			canvas.drawCircle(xoff, yoff, sarscale / 4, mPaint);
+			canvas.drawCircle(xoff, yoff, sarscale / 2, mPaint);
+			mPaint.setColor(Color.BLACK);
+			canvas.drawCircle(xoff, yoff, 3 * sarscale / 8, mPaint);
+			canvas.drawCircle(xoff, yoff, 5 * sarscale / 8, mPaint);
+
+			mPaint.setColor(Color.RED);
+
+			canvas.drawLine(xoff, yoff - sar6leg * sarscale, xoff, yoff + sar6leg * sarscale, mPaint);
+			mPaint.setColor(Color.BLUE);
+			canvas.drawLine(xoff, yoff + sar6leg * sarscale, (float) (xoff + sar6leg * 0.866 * sarscale), (float) (yoff + sar6leg * 0.5 * sarscale), mPaint);
+			mPaint.setColor(Color.RED);
+			canvas.drawLine((float) (xoff + sar6leg * 0.866 * sarscale), (float) (yoff + sar6leg * 0.5 * sarscale), (float) (xoff - sar6leg * 0.866 * sarscale), (float) (yoff - sar6leg * 0.5 * sarscale), mPaint);
+			mPaint.setColor(Color.BLUE);
+			canvas.drawLine((float) (xoff - sar6leg * 0.866 * sarscale), (float) (yoff - sar6leg * 0.5 * sarscale), (float) (xoff - sar6leg * 0.866 * sarscale), (float) (yoff + sar6leg * 0.5 * sarscale), mPaint);
+			mPaint.setColor(Color.RED);
+			canvas.drawLine((float) (xoff - sar6leg * 0.866 * sarscale), (float) (yoff + sar6leg * 0.5 * sarscale), (float) (xoff + sar6leg * 0.866 * sarscale), (float) (yoff - sar6leg * 0.5 * sarscale), mPaint);
+		}
+
+        if (selectedPattern.equals("Sector 8")) {
+            // put in SAR 8 leg sector search here
+            // take out original area search
+            mPaint.setStyle(Style.FILL);
+            mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 2);
+
+
+            int sar8leg = 4;
+
+            mPaint.setStyle(Style.STROKE);
+            mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 4);
+            mPaint.setColor(Color.YELLOW);
+
+            canvas.drawCircle(xoff, yoff, sarscale / 4, mPaint);
+            canvas.drawCircle(xoff, yoff, sarscale / 2, mPaint);
+            mPaint.setColor(Color.BLACK);
+            canvas.drawCircle(xoff, yoff, 3 * sarscale / 8, mPaint);
+            canvas.drawCircle(xoff, yoff, 5 * sarscale / 8, mPaint);
+
+            mPaint.setColor(Color.RED);
+
+            canvas.drawLine(xoff, yoff - sar8leg * sarscale, xoff, yoff + sar8leg * sarscale, mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine(xoff, yoff + sar8leg * sarscale, (float) (xoff + sar8leg * 0.707 * sarscale), (float) (yoff + sar8leg * 0.707 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff + sar8leg * 0.707 * sarscale), (float) (yoff + sar8leg * 0.707 * sarscale), (float) (xoff - sar8leg * 0.707 * sarscale), (float) (yoff - sar8leg * 0.707 * sarscale), mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine((float) (xoff - sar8leg * 0.707 * sarscale), (float) (yoff - sar8leg * 0.707 * sarscale), (float) (xoff - sar8leg * sarscale), (float) (yoff), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff -sar8leg * sarscale), (float) (yoff), (float) (xoff + sar8leg * sarscale), (float) (yoff), mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine((float) (xoff + sar8leg * sarscale), (float) (yoff), (float) (xoff + sar8leg * 0.707 * sarscale), (float) (yoff - sar8leg * 0.707 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff+ sar8leg * 0.707 * sarscale), (float) (yoff - sar8leg * 0.707 * sarscale), (float) (xoff - sar8leg * 0.707 * sarscale), (float) (yoff + sar8leg * 0.707 * sarscale), mPaint);
+        }
+        if (selectedPattern.equals("Sector 10")) {
+            // put in SAR 10 leg sector search here
+            // take out original area search
+            mPaint.setStyle(Style.FILL);
+            mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 2);
+
+
+            int sar10leg = 5;
+
+            mPaint.setStyle(Style.STROKE);
+            mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 4);
+            mPaint.setColor(Color.YELLOW);
+
+            canvas.drawCircle(xoff, yoff, sarscale / 4, mPaint);
+            canvas.drawCircle(xoff, yoff, sarscale / 2, mPaint);
+            mPaint.setColor(Color.BLACK);
+            canvas.drawCircle(xoff, yoff, 3 * sarscale / 8, mPaint);
+            canvas.drawCircle(xoff, yoff, 5 * sarscale / 8, mPaint);
+
+            mPaint.setColor(Color.RED);
+            canvas.drawLine(xoff, yoff - sar10leg * sarscale, xoff, yoff + sar10leg * sarscale, mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine(xoff, yoff + sar10leg * sarscale, (float) (xoff + sar10leg * 0.588 * sarscale), (float) (yoff + sar10leg * 0.809 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff + sar10leg * 0.588 * sarscale), (float) (yoff + sar10leg * 0.809 * sarscale), (float) (xoff - sar10leg * 0.588 * sarscale), (float) (yoff - sar10leg * 0.809 * sarscale), mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine((float) (xoff - sar10leg * 0.588 * sarscale), (float) (yoff - sar10leg * 0.809 * sarscale), (float) (xoff - sar10leg * 0.951 * sarscale), (float) (yoff - sar10leg * 0.309 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff - sar10leg * 0.951 * sarscale), (float) (yoff - sar10leg * 0.309 * sarscale), (float) (xoff + sar10leg * 0.951 * sarscale), (float) (yoff + sar10leg * 0.309 * sarscale), mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine((float) (xoff + sar10leg * 0.951 * sarscale), (float) (yoff + sar10leg * 0.309 * sarscale), (float) (xoff + sar10leg * 0.951 * sarscale), (float) (yoff - sar10leg * 0.309 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff+ sar10leg * 0.951 * sarscale), (float) (yoff - sar10leg * 0.309 * sarscale), (float) (xoff - sar10leg * 0.951 * sarscale), (float) (yoff + sar10leg * 0.309 * sarscale), mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine((float) (xoff - sar10leg * 0.951 * sarscale), (float) (yoff + sar10leg * 0.309 * sarscale), (float) (xoff - sar10leg * 0.588 * sarscale), (float) (yoff + sar10leg * 0.809 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff - sar10leg * 0.588 * sarscale), (float) (yoff + sar10leg * 0.809 * sarscale), (float) (xoff + sar10leg * 0.588 * sarscale), (float) (yoff - sar10leg * 0.809 * sarscale), mPaint);
+        }
+        if (selectedPattern.equals("Sector 12")) {
+            // put in SAR 12 leg sector search here
+            // take out original area search
+            mPaint.setStyle(Style.FILL);
+            mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 2);
+
+
+            int sar12leg = 6;
+
+            mPaint.setStyle(Style.STROKE);
+            mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 4);
+            mPaint.setColor(Color.YELLOW);
+
+            canvas.drawCircle(xoff, yoff, sarscale / 4, mPaint);
+            canvas.drawCircle(xoff, yoff, sarscale / 2, mPaint);
+            mPaint.setColor(Color.BLACK);
+            canvas.drawCircle(xoff, yoff, 3 * sarscale / 8, mPaint);
+            canvas.drawCircle(xoff, yoff, 5 * sarscale / 8, mPaint);
+
+            mPaint.setColor(Color.RED);
+            canvas.drawLine(xoff, yoff - sar12leg * sarscale, xoff, yoff + sar12leg * sarscale, mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine(xoff, yoff + sar12leg * sarscale, (float) (xoff + sar12leg * 0.5 * sarscale), (float) (yoff + sar12leg * 0.866 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff + sar12leg * 0.5 * sarscale), (float) (yoff + sar12leg * 0.866 * sarscale), (float) (xoff - sar12leg * 0.5 * sarscale), (float) (yoff - sar12leg * 0.866 * sarscale), mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine((float) (xoff - sar12leg * 0.5 * sarscale), (float) (yoff - sar12leg * 0.866 * sarscale), (float) (xoff - sar12leg * 0.866 * sarscale), (float) (yoff - sar12leg * 0.5 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff - sar12leg * 0.866 * sarscale), (float) (yoff - sar12leg * 0.5 * sarscale), (float) (xoff + sar12leg * 0.866 * sarscale), (float) (yoff + sar12leg * 0.5 * sarscale), mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine((float) (xoff + sar12leg * 0.866 * sarscale), (float) (yoff + sar12leg * 0.5 * sarscale), (float) (xoff + sar12leg * sarscale), (float) (yoff), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff + sar12leg * sarscale), (float) (yoff), (float) (xoff - sar12leg * sarscale), (float) (yoff), mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine((float) (xoff - sar12leg * sarscale), (float) (yoff), (float) (xoff - sar12leg * 0.866 * sarscale), (float) (yoff + sar12leg * 0.5 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff - sar12leg * 0.866 * sarscale), (float) (yoff + sar12leg * 0.5 * sarscale), (float) (xoff + sar12leg * 0.866 * sarscale), (float) (yoff - sar12leg * 0.5 * sarscale), mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine((float) (xoff + sar12leg * 0.866 * sarscale), (float) (yoff - sar12leg * 0.5 * sarscale), (float) (xoff + sar12leg * 0.5 * sarscale), (float) (yoff - sar12leg * 0.866 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff + sar12leg * 0.5 * sarscale), (float) (yoff - sar12leg * 0.866 * sarscale), (float) (xoff - sar12leg * 0.5 * sarscale), (float) (yoff + sar12leg * 0.866 * sarscale), mPaint);
+        }
+		// put in SAR 14 leg sector search here
+        if (selectedPattern.equals("Sector 14")) {
+            mPaint.setStyle(Style.FILL);
+            mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 2);
+
+
+            int sar14leg = 9;
+
+            mPaint.setStyle(Style.STROKE);
+            mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 4);
+            mPaint.setColor(Color.YELLOW);
+
+            canvas.drawCircle(xoff, yoff, sarscale / 4, mPaint);
+            canvas.drawCircle(xoff, yoff, sarscale / 2, mPaint);
+            mPaint.setColor(Color.BLACK);
+            canvas.drawCircle(xoff, yoff, 3 * sarscale / 8, mPaint);
+            canvas.drawCircle(xoff, yoff, 5 * sarscale / 8, mPaint);
+
+            mPaint.setColor(Color.RED);
+            canvas.drawLine(xoff, yoff + sar14leg * sarscale, xoff, yoff - sar14leg * sarscale, mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine(xoff, yoff - sar14leg * sarscale, (float) (xoff + sar14leg * 0.434 * sarscale), (float) (yoff - sar14leg * 0.901 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff + sar14leg * 0.434 * sarscale), (float) (yoff - sar14leg * 0.901 * sarscale), (float) (xoff - sar14leg * 0.434 * sarscale), (float) (yoff + sar14leg * 0.901 * sarscale), mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine((float) (xoff - sar14leg * 0.434 * sarscale), (float) (yoff + sar14leg * 0.901 * sarscale), (float) (xoff - sar14leg * 0.782 * sarscale), (float) (yoff + sar14leg * 0.623 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff - sar14leg * 0.782 * sarscale), (float) (yoff + sar14leg * 0.623 * sarscale), (float) (xoff + sar14leg * 0.782 * sarscale), (float) (yoff - sar14leg * 0.623 * sarscale), mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine((float) (xoff + sar14leg * 0.782 * sarscale), (float) (yoff - sar14leg * 0.623 * sarscale), (float) (xoff + sar14leg * 0.975 * sarscale), (float) (yoff - sar14leg * 0.223 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff + sar14leg * 0.975 * sarscale), (float) (yoff - sar14leg * 0.223 * sarscale), (float) (xoff - sar14leg * 0.975 * sarscale), (float) (yoff + sar14leg * 0.223 * sarscale), mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine((float) (xoff - sar14leg * 0.975 * sarscale), (float) (yoff + sar14leg * 0.223 * sarscale), (float) (xoff - sar14leg * 0.975 * sarscale), (float) (yoff - sar14leg * 0.223 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff - sar14leg * 0.975 * sarscale), (float) (yoff - sar14leg * 0.223 * sarscale), (float) (xoff + sar14leg * 0.975 * sarscale), (float) (yoff + sar14leg * 0.223 * sarscale), mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine((float) (xoff + sar14leg * 0.975 * sarscale), (float) (yoff + sar14leg * 0.223 * sarscale), (float) (xoff + sar14leg * 0.712 * sarscale), (float) (yoff + sar14leg * 0.623 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff + sar14leg * 0.712 * sarscale), (float) (yoff + sar14leg * 0.623 * sarscale), (float) (xoff - sar14leg * 0.712 * sarscale), (float) (yoff - sar14leg * 0.623 * sarscale), mPaint);
+            mPaint.setColor(Color.BLUE);
+            canvas.drawLine((float) (xoff - sar14leg * 0.712 * sarscale), (float) (yoff - sar14leg * 0.623 * sarscale), (float) (xoff - sar14leg * 0.434 * sarscale), (float) (yoff - sar14leg * 0.901 * sarscale), mPaint);
+            mPaint.setColor(Color.RED);
+            canvas.drawLine((float) (xoff - sar14leg * 0.434 * sarscale), (float) (yoff - sar14leg * 0.901 * sarscale), (float) (xoff + sar14leg * 0.434 * sarscale), (float) (yoff + sar14leg * 0.901 * sarscale), mPaint);
+
+        }
+
+        if (selectedPattern.equals("Expanding Square")) {
+// put in SAR Expanding square search here
+
+            mPaint.setStyle(Style.FILL);
+            mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 2);
+
+
+            int expandSARleg = 1;
+
+            mPaint.setStyle(Style.STROKE);
+            mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 4);
+            mPaint.setColor(Color.YELLOW);
+
+            canvas.drawCircle(xoff, yoff, sarscale / 4, mPaint);
+            canvas.drawCircle(xoff, yoff, sarscale / 2, mPaint);
+            mPaint.setColor(Color.BLACK);
+            canvas.drawCircle(xoff, yoff, 3 * sarscale / 8, mPaint);
+            canvas.drawCircle(xoff, yoff, 5 * sarscale / 8, mPaint);
+
+            mPaint.setColor(Color.RED);
+
+            canvas.drawLine(xoff, yoff, xoff, yoff + expandSARleg * sarscale, mPaint);
+            canvas.drawLine(xoff, yoff + expandSARleg * sarscale, xoff + expandSARleg * sarscale, yoff + expandSARleg * sarscale, mPaint);
+            canvas.drawLine(xoff + expandSARleg * sarscale, yoff + expandSARleg * sarscale, xoff + expandSARleg * sarscale, yoff - expandSARleg * sarscale, mPaint);
+            canvas.drawLine(xoff + expandSARleg * sarscale, yoff - expandSARleg * sarscale, xoff - expandSARleg * sarscale, yoff - expandSARleg * sarscale, mPaint);
+            canvas.drawLine(xoff - expandSARleg * sarscale, yoff - expandSARleg * sarscale, xoff - expandSARleg * sarscale, yoff + 2 * expandSARleg * sarscale, mPaint);
+            canvas.drawLine(xoff - expandSARleg * sarscale, yoff + 2 * expandSARleg * sarscale, xoff + 2 * expandSARleg * sarscale, yoff + 2 * expandSARleg * sarscale, mPaint);
+            canvas.drawLine(xoff + 2 * expandSARleg * sarscale, yoff + 2 * expandSARleg * sarscale, xoff + 2 * expandSARleg * sarscale, yoff - 2 * expandSARleg * sarscale, mPaint);
+            canvas.drawLine(xoff + 2 * expandSARleg * sarscale, yoff - 2 * expandSARleg * sarscale, xoff - 2 * expandSARleg * sarscale, yoff - 2 * expandSARleg * sarscale, mPaint);
+            canvas.drawLine(xoff - 2 * expandSARleg * sarscale, yoff - 2 * expandSARleg * sarscale, xoff - 2 * expandSARleg * sarscale, yoff + 3 * expandSARleg * sarscale, mPaint);
+            canvas.drawLine(xoff - 2 * expandSARleg * sarscale, yoff + 3 * expandSARleg * sarscale, xoff + 3 * expandSARleg * sarscale, yoff + 3 * expandSARleg * sarscale, mPaint);
+            canvas.drawLine(xoff + 3 * expandSARleg * sarscale, yoff + 3 * expandSARleg * sarscale, xoff + 3 * expandSARleg * sarscale, yoff - 3 * expandSARleg * sarscale, mPaint);
+            canvas.drawLine(xoff + 3 * expandSARleg * sarscale, yoff - 3 * expandSARleg * sarscale, xoff - 3 * expandSARleg * sarscale, yoff - 3 * expandSARleg * sarscale, mPaint);
+            canvas.drawLine(xoff - 3 * expandSARleg * sarscale, yoff - 3 * expandSARleg * sarscale, xoff - 3 * expandSARleg * sarscale, yoff + 4 * expandSARleg * sarscale, mPaint);
+            canvas.drawLine(xoff - 3 * expandSARleg * sarscale, yoff + 4 * expandSARleg * sarscale, xoff + 4 * expandSARleg * sarscale, yoff + 4 * expandSARleg * sarscale, mPaint);
+            canvas.drawLine(xoff + 4 * expandSARleg * sarscale, yoff + 4 * expandSARleg * sarscale, xoff + 4 * expandSARleg * sarscale, yoff - 4 * expandSARleg * sarscale, mPaint);
+        }
+		mPaint.setStyle(Style.FILL);
+		mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 2);
+
+
+
+		// draw vertical lines along longitude in increments of CapChartFetcher.GRID_SIZE
+	//	int y2 = (int)origin.getOffsetY(latitudeUpper);
+	//	int y3 = (int)origin.getOffsetY(latitudeLower);
+	//	for(double lon = longitudeLeft; lon <= longitudeRight; lon += CapChartFetcher.GRID_SIZE) {
+	//		int x = (int)origin.getOffsetX(lon);
+	//		canvas.drawLine(x/16, y2/16 , x/16, y2/16, mPaint);
+	//	}
 
 		// text color
         mPaint.setColor(Color.WHITE);

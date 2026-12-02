@@ -93,7 +93,14 @@ public class UserDatabaseHelper extends MainDatabaseHelper {
                             UserContract.AIRCRAFT_COLUMN_PILOT + " TEXT, " +
                             UserContract.AIRCRAFT_COLUMN_SINK_RATE + " FLOAT, " +
                             UserContract.AIRCRAFT_COLUMN_FUEL_BURN + " FLOAT, " +
-                            UserContract.AIRCRAFT_COLUMN_BASE + " TEXT);");
+                            UserContract.AIRCRAFT_COLUMN_BASE + " TEXT, " +
+                            UserContract.AIRCRAFT_COLUMN_VS0 + " INTEGER, " +
+                            UserContract.AIRCRAFT_COLUMN_VS1 + " INTEGER, " +
+                            UserContract.AIRCRAFT_COLUMN_VFE + " INTEGER, " +
+                            UserContract.AIRCRAFT_COLUMN_VNO + " INTEGER, " +
+                            UserContract.AIRCRAFT_COLUMN_VNE + " INTEGER, " +
+                            UserContract.AIRCRAFT_COLUMN_VMC + " INTEGER, " +
+                            UserContract.AIRCRAFT_COLUMN_VYSE + " INTEGER);");
         }
         catch (Exception e) {
         }

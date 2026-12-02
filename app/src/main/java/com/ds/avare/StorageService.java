@@ -49,6 +49,8 @@ import com.ds.avare.place.Plan;
 import com.ds.avare.position.LabelCoordinate;
 import com.ds.avare.position.Movement;
 import com.ds.avare.position.Pan;
+//import com.ds.avare.sar.SARPattern;
+
 import com.ds.avare.shapes.Draw;
 import com.ds.avare.shapes.MetarLayer;
 import com.ds.avare.shapes.PixelDraw;
@@ -572,6 +574,7 @@ public class StorageService  {
     private static StorageService mService = null;
     private Context mContext = null;
     private static Preferences mPref;
+    //private SARPattern mSARPattern;
 
     private StorageService() {
     }
@@ -939,6 +942,10 @@ public class StorageService  {
     public Preferences getPreferences() {
         return mPref;
     }
+
+   // public SARPattern getSARPattern() {
+   //     return mSARPattern;
+   // }
 
     /**
      * 

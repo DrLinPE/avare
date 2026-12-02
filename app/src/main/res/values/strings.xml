@@ -443,6 +443,43 @@ Redistribution and use in source and binary forms, with or without modification,
     <string name="CAPGrid">&quot;CAPGrids&quot;</string>
     <string name="CAPGridSummary">&quot;Select to show the US Civil Air Patrol grids on the map.&quot;</string>
     <string name="CAPGridLabel">&quot;Show CAP Grids&quot;</string>
+
+    <string name="SARPatternScreen">"SARPatternParams"</string>
+    <string name="SARPatternScreenLabel">"Search and Rescue Pattern Criteria"</string>
+    <string name="SARPatternScreenSummary">"Set search pattern criteria"</string>
+
+    <string name="SARPatternCenterLat">"SARPatternCenterLat"</string>
+    <string name="SARPatternCenterLatLabel">"Search Pattern Latitude"</string>
+    <string name="SARPatternCenterLatSummary">"Latitude (minus is South)"</string>
+
+    <string name="SARPatternCenterLon">"SARPatternCenterLon"</string>
+    <string name="SARPatternCenterLonLabel">"Search Pattern Longitude"</string>
+    <string name="SARPatternCenterLonSummary">"Longitude (minus is West)"</string>
+
+    <string name="SARPatternLegLength">"SARPatternLegLen"</string>
+    <string name="SARPatternLegLengthLabel">"Search Pattern Leg length"</string>
+    <string name="SARPatternLegLenSummary">"Length of each search leg"</string>
+
+    <string name="SARPatternSepLimit">"SARPatternMaxSep"</string>
+    <string name="SARPatternSepLimitLabel">"Search Pattern Max spacing between legs"</string>
+    <string name="SARPatternSepLimSummary">"Max distance between legs"</string>
+
+    <string name="SARPatternLegCount">"SARPatternLegCount"</string>
+    <string name="SARPatternLegCountLabel">"Search Pattern number of legs"</string>
+    <string name="SARPatternLegCountSummary">"Number of legs"</string>
+
+    <string name="SARPatternInitHdg">"SARPatternInitHdg"</string>
+    <string name="SARPatternInitHdgLabel">"Search Pattern initial heading (True)"</string>
+    <string name="SARPatternInitHdgSummary">"Initial heading (True)"</string>
+
+    <string name="SARPattern1stTurn">"SARPattern1stTurn"</string>
+    <string name="SARPattern1stTurnLabel">"Search Pattern 1st turn"</string>
+    <string name="SARPattern1stTurnSummary">"SAR pattern first turn direction (L/R)"</string>
+
+    <string name="SARPatternType">"SARPatternType"</string>
+    <string name="SARPatternTypeLabel">"Search Pattern Type"</string>
+    <string name="SARPatternTypeSummary">"SAR pattern chosen"</string>
+
     <string name="Tip">&quot;Tip&quot;</string>
     <string name="tipIndex">&quot;TipIndex&quot;</string>
     <string name="prefTip">&quot;Tip&quot;</string>

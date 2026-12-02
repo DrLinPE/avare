@@ -1,0 +1,143 @@
+Modifications to old version of Avare.  December 2024, version 11 or something 
+
+1) remove the AoA display in the PFD page.  If there's no "real" AoA input, this is dangerous or at least distracting. 
+	avare/app/src/main/java/com/ds/avare/views/PfdView   comment out "draw AoA" around line 240. 
+	Test if airplane profile includes "real AoA" in which case OK to draw. (Todo)
+	
+2) Modified aircraft.png file (Avare logo) to indicate the program is modified. 
+    avare/app/src/main/res/drawable/aircraft.png
+
+3) fixed inappropriate use of modulo function for display of vertical speed. 
+
+4) added landscape instrument view
+
+5) added speed tapes to airspeed   requires airplane to be set up. Default = C172S
+	White arc Vs1 may be set to 0 to indicate white arc not needed. Vfe will be ignored when Vs1 is set to 0.
+	Similarly, Green, yellow, and red arcs may be hidden by setting Vs0, Vno, Vne to zero.
+	Red radial line Vmc may be set to zero to not display red radial line for twin engine Vmc
+	Blue radial line Vyse may be set to zero to not display blue radial line for Vyse for twin engine
+
+6) 	changed scale of vertical guidance 
+
+7) on landscape instrument view, added windows to show next waypoint name, ETE, Distance. 
+
+
+
+For airspeeds, modify flight/aircraft.java and then modify helper file content/contentproviderhelper.java 
+added field for Vs0, Vs1, Vfe, Vno, Vne, Vmc, Vyse
+
+input of aircraft V speeds is in src/main/assets/aircraft.html
+add input for some V speeds (line 1800 or so)
+add v speeds to aircraft AC Sheet   (line 600 or so)
+
+Note - changing database size means restarting app from beginning. Must Kill all data and re-start. 
+
+content/ContentProviderHelper   add V-speeds.
+content/UserContract  add V-speeds
+content/UserDatabaseHelper  add V-speeds
+
+content/useraircraft
+
+content/userdatabasehelper
+
+PFD activity file modified to fetch and supply waypoint name, ETE, and distance. Raw distance has lots of digits behind decimal point. Rounded down for displaying. 
+
+
+
+ 
+ and avare/storage/preference.java
+ 
+ saveAc is in avare/webinfc/WebAppAircraftInterface.java
+
+ 
+ size limit?     private static final int MAX_FILE_LINE_SIZE = 512;
+
+ on emulator, pinch for zoom is ctrl then left mouse, drag the circles. Make sure you don't have the "direct" passthru mode enabled for mouse and keyboard. 
+ 
+ WTF moment. Hex mode S entry cannot enter all 16 possibilities. ABCDEF
+ 
+ When reloading app and reinitializing
+ turn off tips (app state)
+ download sectionals, approach plates, terrain, etc
+ turn on use sensor mode instead of locking to portrait mode
+
+
+From Boston visit - add generation of SAR patterns. 
+
+Parallel Track,
+sector search (two radii?) 3 mi, 6 mi
+Expanding Square
+Creeping line (two waypoints)
+Follow flight plan and expand.
+
+https://hanscom.cap.gov/media/cms/NESA_SAR_Patterns_Presentation_B3FBFC411A46D.pdf
+
+ SAR input parameters needed:   Type  Parallel Track, Sector Search (3 types, 3 leg, 4 leg, 6 leg), Expanding Square, Follow flight plan (creeping line/course line)
+
+Coordinate of start point
+Leg length
+initial turn direction
+initial heading
+number of legs
+space between legs
+
+Output waypoints for autopilot or flight plan
+Draw grid on map 
+
+sample code shows pattern: 
+// put in SAR sector search here
+
+		mPaint.setStyle(Style.FILL);
+		mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 2);
+
+		float xoffs = (float) (origin.getOffsetX(-114.8583));
+		float yoffs = (float) (origin.getOffsetY(37.2833));
+		int x4s = (int)origin.getOffsetX(longitudeLeft);
+		int x5s = (int)origin.getOffsetX(longitudeRight);
+		mPaint.setStyle(Style.STROKE);
+		mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 4);
+		mPaint.setColor(Color.YELLOW);
+
+		canvas.drawCircle(xoffs, yoffs, sarscale/4, mPaint);
+		canvas.drawCircle(xoffs, yoffs, sarscale/2, mPaint);
+		mPaint.setColor(Color.BLACK);
+		canvas.drawCircle(xoffs, yoffs, 3*sarscale/8, mPaint);
+		canvas.drawCircle(xoffs, yoffs, 5*sarscale/8, mPaint);
+
+		mPaint.setColor(Color.RED);
+		for (int nopasses = 0;nopasses < 7;nopasses +=2) {
+			canvas.drawLine(xoffs + nopasses*sarscale , yoffs , xoffs+nopasses*sarscale , yoffs +10*sarscale, mPaint);
+			mPaint.setColor(Color.BLUE);
+			canvas.drawArc(xoffs+sarscale*nopasses,yoffs+((10)*sarscale),xoffs+sarscale*(nopasses+1),yoffs+((11)*sarscale),(float)0, (float)180,false,mPaint);
+			mPaint.setColor(Color.RED);
+			canvas.drawLine(xoffs + (nopasses+1)*sarscale , yoffs , xoffs+(nopasses+1)*sarscale , yoffs +10*sarscale, mPaint);
+			mPaint.setColor(Color.BLUE);
+			canvas.drawArc(xoffs+sarscale*(nopasses+1),yoffs,xoffs+(nopasses+2)*sarscale,yoffs+sarscale,(float)180, (float)180,false,mPaint);
+			mPaint.setColor(Color.RED);
+		}
+		mPaint.setStyle(Style.FILL);
+		mPaint.setStrokeWidth(Helper.getDpiToPix(StorageService.getInstance().getApplicationContext()) * 2);
+
+If waypoints are created for a fight plan, don't need to use the red and blue lines. The active flight plan will show the path over the ground. 
+
+Ideally, turn on CAP grid will enable a sub menu for SAR patterns. "Display" submenu of "preferences" menu (/src/main/res/xml/preferences.xml) that is on the moving map page. (\com\ds\avare\views\LocationView.java)
+For now, SAR patterns are entered on "instrumentation" along with speed circles, 
+
+<PreferenceScreen android:title="@string/Instrumentation" android:icon="@android:drawable/ic_menu_compass">
+<CheckBoxPreference android:defaultValue="false" android:key="@string/EdgeTape" android:summary="@string/EdgeTapeSummary" android:title="@string/EdgeTapeLabel"/>
+<com.ds.avare.utils.ListPreferenceWithSummary android:defaultValue="0" android:entries="@array/DistanceRingTypePrompts" android:entryValues="@array/DistanceRingTypeValues" android:key="@string/prefDistanceRingType" android:summary="@string/DistanceRingTypeSummary" android:title="@string/DistanceRingTypeLabel"/>
+<com.ds.avare.utils.ListPreferenceWithSummary android:defaultValue="Default" android:entries="@array/DistanceRingColors" android:entryValues="@array/DistanceRingColors" android:key="@string/prefDistanceRingColors" android:summary="@string/DistanceRingColorsSummary" android:title="@string/DistanceRingColorsLabel"/>
+<com.ds.avare.utils.ListPreferenceWithSummary android:defaultValue="0" android:entries="@array/TimerRingSizePrompt" android:entryValues="@array/TimerRingSizeValues" android:key="@string/prefTimerRingSize" android:summary="@string/TimerRingSizeSummary" android:title="@string/TimerRingSizeLabel"/>
+<com.ds.avare.utils.ListPreferenceWithSummary android:defaultValue="30" android:entries="@array/FuelTimerValues" android:entryValues="@array/FuelTimerValues" android:key="@string/FuelTimerInterval" android:summary="@string/FuelTimerSummary" android:title="@string/FuelTimerLabel"/>
+<CheckBoxPreference android:defaultValue="false" android:key="@string/prefShowCDI" android:summary="@string/ShowCDISummary" android:title="@string/ShowCDILabel"/>
+<CheckBoxPreference android:defaultValue="true" android:key="@string/ETABearing" android:summary="@string/ETABearingSummary" android:title="@string/ETABearingLabel"/>
+<CheckBoxPreference android:defaultValue="false" android:key="@string/prefPlanPassage" android:summary="@string/prefPlanPassageSummary" android:title="@string/prefPlanPassageLabel"/>
+<com.ds.avare.utils.ListPreferenceWithSummary android:defaultValue="30" android:entries="@array/EarlyPassTimerValues" android:entryValues="@array/EarlyPassTimerValues" android:key="@string/EarlyPassTimer" android:summary="@string/EarlyPassTimerSummary" android:title="@string/EarlyPassTimerLabel"/>
+</PreferenceScreen>
+
+Need to update src/main/res/values/arrays.xml  to add SAR choices for prompts.
+i.e. size, label, summary
+Need to update mPref (preference data) to return SAR parameters of leg length, first turn direction, Lat/Lon, etc. 
+Need to update storage services for quick fetching? 
+distance rings - preference is created in preference xml.  value is associated with a string in res\values\strings.xml
+storage\preferences.jave returns actual value chosen. 

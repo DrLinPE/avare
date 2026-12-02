@@ -52,6 +52,14 @@ public class Aircraft {
     private float mSinkRate;
     private float mFuelBurnRate;
     private String mHomeBase;
+    private int mVs0;
+    private int mVs1;
+    private int mVfe;
+    private int mVno;
+    private int mVne;
+    private int mVmc;
+    private int mVyse;
+
 
     // Default
     public Aircraft() {
@@ -73,6 +81,13 @@ public class Aircraft {
         mSinkRate = 700;
         mFuelBurnRate = 10;
         mHomeBase = "KTTT";
+        mVs0 = 40;
+        mVs1 = 48;
+        mVfe = 85;
+        mVno = 129;
+        mVne = 163;
+        mVmc = 0;
+        mVyse = 0;
     }
 
     public Aircraft(String json) {
@@ -92,6 +107,13 @@ public class Aircraft {
             mSinkRate = (float)obj.getDouble("sink_rate");
             mFuelBurnRate = (float)obj.getDouble("fuel_burn_rate");
             mHomeBase = obj.getString("home_base");
+            mVs0 = obj.getInt("Vs0");
+            mVs1 = obj.getInt("Vs1");
+            mVfe = obj.getInt("Vfe");
+            mVno = obj.getInt("Vno");
+            mVne = obj.getInt("Vne");
+            mVmc = obj.getInt("Vmc");
+            mVyse = obj.getInt("Vyse");
         } catch (JSONException e) {
             defaultAc();
             e.printStackTrace();
@@ -115,6 +137,14 @@ public class Aircraft {
             obj.put("sink_rate", mSinkRate);
             obj.put("fuel_burn_rate", mFuelBurnRate);
             obj.put("home_base", mHomeBase);
+            obj.put("Vs0", mVs0);
+            obj.put("Vs1", mVs1);
+            obj.put("Vfe", mVfe);
+            obj.put("Vno", mVno);
+            obj.put("Vne", mVne);
+            obj.put("Vmc", mVmc);
+            obj.put("Vyse", mVyse);
+
         } catch (JSONException e) {
             e.printStackTrace();
             return null;
@@ -234,5 +264,60 @@ public class Aircraft {
         this.mHomeBase = mHomeBase;
     }
 
+    public int getVs0() {
+        return mVs0;
+    }
+
+    public void setVs0(int mVs0) {
+        this.mVs0 = mVs0;
+    }
+
+    public int getVs1() {
+        return mVs1;
+    }
+
+    public void setVs1(int mVs1) {
+        this.mVs1 = mVs1;
+    }
+
+    public int getVfe() {
+        return mVfe;
+    }
+
+    public void setVfe(int mVfe) {
+        this.mVfe = mVfe;
+    }
+
+    public int getVno() {
+        return mVno;
+    }
+
+    public void setVno(int mVno) {
+        this.mVno = mVno;
+    }
+
+    public int getVne() {
+        return mVne;
+    }
+
+    public void setVne(int mVne) {
+        this.mVne = mVne;
+    }
+
+    public int getVmc() {
+        return mVmc;
+    }
+
+    public void setVmc(int mVmc) {
+        this.mVmc = mVmc;
+    }
+
+    public int getVyse() {
+        return mVyse;
+    }
+
+    public void setVyse(int mVyse) {
+        this.mVyse = mVyse;
+    }
 
 }

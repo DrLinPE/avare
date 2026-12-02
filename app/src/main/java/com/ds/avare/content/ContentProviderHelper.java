@@ -767,6 +767,13 @@ public class ContentProviderHelper {
                     a.setSinkRate(c.getFloat(getIndex(c, UserContract.AIRCRAFT_COLUMN_SINK_RATE)));
                     a.setFuelBurnRate(c.getFloat(getIndex(c, UserContract.AIRCRAFT_COLUMN_FUEL_BURN)));
                     a.setHomeBase(c.getString(getIndex(c, UserContract.AIRCRAFT_COLUMN_BASE)));
+                    a.setVs0(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VS0)));
+                    a.setVs1(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VS1)));
+                    a.setVfe(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VFE)));
+                    a.setVno(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VNO)));
+                    a.setVne(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VNE)));
+                    a.setVmc(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VMC)));
+                    a.setVyse(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VYSE)));
                     aircraft.add(a);
                 }
             }
@@ -812,6 +819,14 @@ public class ContentProviderHelper {
                     a.setSinkRate(c.getFloat(getIndex(c, UserContract.AIRCRAFT_COLUMN_SINK_RATE)));
                     a.setFuelBurnRate(c.getFloat(getIndex(c, UserContract.AIRCRAFT_COLUMN_FUEL_BURN)));
                     a.setHomeBase(c.getString(getIndex(c, UserContract.AIRCRAFT_COLUMN_BASE)));
+                    a.setVs0(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VS0)));
+                    a.setVs1(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VS1)));
+                    a.setVfe(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VFE)));
+                    a.setVno(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VNO)));
+                    a.setVne(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VNE)));
+                    a.setVmc(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VMC)));
+                    a.setVyse(c.getInt(getIndex(c, UserContract.AIRCRAFT_COLUMN_VYSE)));
+
                 }
             }
         }
@@ -839,6 +854,15 @@ public class ContentProviderHelper {
         newValues.put(UserContract.AIRCRAFT_COLUMN_SINK_RATE, a.getSinkRate());
         newValues.put(UserContract.AIRCRAFT_COLUMN_FUEL_BURN, a.getFuelBurnRate());
         newValues.put(UserContract.AIRCRAFT_COLUMN_BASE, a.getHomeBase());
+        newValues.put(UserContract.AIRCRAFT_COLUMN_VS0, a.getVs0());
+        newValues.put(UserContract.AIRCRAFT_COLUMN_VS1, a.getVs1());
+        newValues.put(UserContract.AIRCRAFT_COLUMN_VFE, a.getVfe());
+        newValues.put(UserContract.AIRCRAFT_COLUMN_VNO, a.getVno());
+        newValues.put(UserContract.AIRCRAFT_COLUMN_VNE, a.getVne());
+        newValues.put(UserContract.AIRCRAFT_COLUMN_VMC, a.getVmc());
+        newValues.put(UserContract.AIRCRAFT_COLUMN_VYSE, a.getVyse());
+
+
 
         ctx.getContentResolver().insert(UserContract.CONTENT_URI_AIRCRAFT, newValues);
     }

@@ -814,8 +814,63 @@ public class Preferences implements SharedPreferences.OnSharedPreferenceChangeLi
     /**
      * @return
      */
+  //  public boolean showCAPGrids() {
+  //      return mPref.getBoolean(mContext.getString(R.string.CAPGrid), false);
+  //  }
+    // expanding CAP grids with SAR patterns
     public boolean showCAPGrids() {
         return mPref.getBoolean(mContext.getString(R.string.CAPGrid), false);
+    }
+    public double getSARPatternCenterLat() {
+        try {
+            return Double.parseDouble(mPref.getString(mContext.getString(R.string.SARPatternCenterLat), "0.0"));
+        } catch (Exception e) {
+            return 0.0;
+        }
+    }
+
+    public double getSARPatternCenterLon() {
+        try {
+            return Double.parseDouble(mPref.getString(mContext.getString(R.string.SARPatternCenterLon), "0.0"));
+        } catch (Exception e) {
+            return 0.0;
+        }
+    }
+    public double getSARPatternLegLength() {
+        try {
+            return Double.parseDouble(mPref.getString(mContext.getString(R.string.SARPatternLegLength), "0.0"));
+        } catch (Exception e) {
+            return 0.0;
+        }
+    }
+    public double getSARPatternSepLimit() {
+        try {
+            return Double.parseDouble(mPref.getString(mContext.getString(R.string.SARPatternSepLimit), "0.0"));
+        } catch (Exception e) {
+            return 0.0;
+        }
+    }
+    public double getSARPatternLegCount() {
+        try {
+            return Double.parseDouble(mPref.getString(mContext.getString(R.string.SARPatternLegCount), "0.0"));
+        } catch (Exception e) {
+            return 0.0;
+        }
+    }
+    public double getSARPatternInitHdg() {
+        try {
+            return Double.parseDouble(mPref.getString(mContext.getString(R.string.SARPatternInitHdg), "0.0"));
+        } catch (Exception e) {
+            return 0.0;
+        }
+    }
+
+    public String getSARPattern1stTurn() {
+        return (mPref.getString(mContext.getString(R.string.SARPattern1stTurn), "Left"));
+    }
+
+    public String getSARPattern() {
+        return (mPref.getString(mContext.getString(R.string.SARPatternType), "None"));
     }
 
     /**
